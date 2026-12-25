@@ -1,4 +1,4 @@
-const CACHE = 'msb-wr-v5';
+const CACHE = 'msb-wr-v7';
 const STATE_CACHE = 'wr-state';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
@@ -7,8 +7,14 @@ self.addEventListener('install', event => {
     caches.open(CACHE)
       .then(cache => cache.addAll(ASSETS))
       .catch(() => {})
-      .then(() => self.skipWaiting())
   );
+  /* Do NOT auto-call skipWaiting() here: lets installed PWAs show ONE clean "Update available" popup */
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', event => {
@@ -32,7 +38,7 @@ self.addEventListener('fetch', event => {
   const isNav = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
 
   if (isNav) {
-    /* Network-first for HTML so GitHub Pages updates appear immediately, with offline cache fallback */
+    /* Network-first for HTML so Vercel / GitHub updates appear right away, with offline cache fallback */
     event.respondWith(
       fetch(req)
         .then(res => {
